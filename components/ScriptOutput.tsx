@@ -1,16 +1,50 @@
 'use client';
 
+import { useState } from 'react';
 import { GeneratedScript } from '@/lib/types';
 
 interface ScriptOutputProps {
   script: GeneratedScript;
+  company?: string;
   onClose: () => void;
 }
 
-export function ScriptOutput({ script, onClose }: ScriptOutputProps) {
+export function ScriptOutput({ script, company = 'AI News', onClose }: ScriptOutputProps) {
+  const [isExporting, setIsExporting] = useState(false);
+
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
     alert('Copied to clipboard!');
+  };
+
+  const handleExportToGoogleDocs = async () => {
+    setIsExporting(true);
+    try {
+      const response = await fetch('/api/export-document', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ script, company }),
+      });
+
+      if (!response.ok) throw new Error('Export failed');
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${script.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      alert('Script exported! Open the DOCX file and upload to Google Drive to edit in Google Docs.');
+    } catch (error) {
+      console.error('Export failed:', error);
+      alert('Failed to export script');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -89,12 +123,21 @@ export function ScriptOutput({ script, onClose }: ScriptOutputProps) {
         </section>
       </div>
 
-      <button
-        onClick={onClose}
-        className="w-full mt-8 py-3 px-4 bg-gray-800 text-white font-semibold rounded-lg hover:bg-gray-700 transition-colors"
-      >
-        Close
-      </button>
+      <div className="flex gap-3 mt-8">
+        <button
+          onClick={handleExportToGoogleDocs}
+          disabled={isExporting}
+          className="flex-1 py-3 px-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          {isExporting ? 'Exporting...' : 'Export to Google Docs'}
+        </button>
+        <button
+          onClick={onClose}
+          className="flex-1 py-3 px-4 bg-gray-800 text-white font-semibold rounded-lg hover:bg-gray-700 transition-colors"
+        >
+          Close
+        </button>
+      </div>
     </div>
   );
 }

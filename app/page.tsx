@@ -115,6 +115,7 @@ export default function Home() {
         {generatedScript ? (
           <ScriptOutput
             script={generatedScript}
+            company={selectedNews?.company}
             onClose={handleCloseModal}
           />
         ) : (
