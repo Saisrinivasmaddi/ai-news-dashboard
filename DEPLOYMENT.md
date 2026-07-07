@@ -33,10 +33,13 @@ Replace `YOUR_USERNAME` with your GitHub username.
 1. In the **Environment Variables** section, add:
 
 ```
-ANTHROPIC_API_KEY=sk-ant-your-actual-key-here
+GROQ_API_KEY=gsk_your_actual_key_here
 ```
 
-Get your API key from [console.anthropic.com](https://console.anthropic.com)
+**Get your FREE API key from [console.groq.com](https://console.groq.com)**
+- No credit card needed
+- Completely free
+- Takes 30 seconds
 
 2. Click **Deploy**
 

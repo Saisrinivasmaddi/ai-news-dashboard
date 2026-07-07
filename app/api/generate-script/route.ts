@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { loadFramework } from '@/lib/frameworks';
 import { GeneratedScript } from '@/lib/types';
-import Anthropic from '@anthropic-ai/sdk';
+import Groq from 'groq-sdk';
 
-const client = process.env.ANTHROPIC_API_KEY
-  ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const client = process.env.GROQ_API_KEY
+  ? new Groq({ apiKey: process.env.GROQ_API_KEY })
   : null;
 
 export async function POST(request: NextRequest) {
@@ -29,8 +29,8 @@ export async function POST(request: NextRequest) {
     let script: GeneratedScript;
 
     if (client) {
-      // Use real Claude API
-      script = await generateScriptWithClaude(newsItem, framework);
+      // Use real Groq API (free)
+      script = await generateScriptWithGroq(newsItem, framework);
     } else {
       // Use mock generation
       script = generateMockScript(newsItem, framework);
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function generateScriptWithClaude(
+async function generateScriptWithGroq(
   newsItem: any,
   framework: any
 ): Promise<GeneratedScript> {
@@ -59,8 +59,8 @@ Source: ${newsItem.source}
 
   const prompt = framework.prompt.replace('{{NEWS}}', newsContext);
 
-  const response = await client!.messages.create({
-    model: 'claude-opus-4-1',
+  const response = await client!.chat.completions.create({
+    model: 'mixtral-8x7b-32768',
     max_tokens: 2000,
     messages: [
       {
@@ -70,8 +70,7 @@ Source: ${newsItem.source}
     ],
   });
 
-  const scriptContent =
-    response.content[0].type === 'text' ? response.content[0].text : '';
+  const scriptContent = response.choices[0].message.content || '';
 
   // Parse the structured output
   const title = extractSection(scriptContent, 'title') || generateTitle(newsItem);
