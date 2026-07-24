@@ -11,7 +11,10 @@ export default function Home() {
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    fetch('/api/news').then(r => r.json()).then(setNews).finally(() => setLoading(false));
+    import('@/lib/mock-news').then(m => {
+      setNews(m.getMockNews());
+      setLoading(false);
+    });
   }, []);
 
   const handleGenerate = async (item: NewsItem) => {
