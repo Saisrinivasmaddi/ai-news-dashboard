@@ -21,18 +21,17 @@ export default function Home() {
     setSelected(item);
     setScript(null);
     setGenerating(true);
-    const res = await fetch('/api/generate-script', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        headline: item.headline,
-        summary: item.summary,
-        company: item.company,
-      }),
-    });
-    const data = await res.json();
-    setScript(data);
-    setGenerating(false);
+    setTimeout(() => {
+      setScript({
+        title: item.headline,
+        hook: `Wait... did you see what ${item.company} just announced?`,
+        script: `So ${item.company} just released something huge. ${item.summary}. This is going to change everything. What do you think?`,
+        description: item.summary,
+        editorNotes: ['Add company logo', 'Show key quote as text', 'Include transition effects', 'Add B-roll'],
+        sources: [item.sourceUrl],
+      });
+      setGenerating(false);
+    }, 500);
   };
 
   return (
@@ -64,7 +63,7 @@ export default function Home() {
               <div>
                 <h3 className="text-sm font-bold text-gray-400 mb-2">EDITOR NOTES</h3>
                 <ul className="space-y-1">
-                  {script.editorNotes.map((n, i) => <li key={i} className="text-sm text-gray-300">• {n}</li>)}
+                  {(script.editorNotes || []).map((n, i) => <li key={i} className="text-sm text-gray-300">• {n}</li>)}
                 </ul>
               </div>
             </div>
